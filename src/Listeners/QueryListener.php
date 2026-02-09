@@ -26,9 +26,19 @@ class QueryListener
         // Extract table name
         $table = $this->extractTableName($event->sql);
 
-        // Skip excluded tables
-        $excludeTables = config('devtools.exclude_tables', []);
-        if (in_array($table, $excludeTables)) {
+        // Skip excluded tables (with hardcoded fallback if config not loaded)
+        $excludeTables = config('devtools.exclude_tables') ?: [
+            'sessions',
+            'cache',
+            'cache_locks',
+            'jobs',
+            'failed_jobs',
+            'personal_access_tokens',
+            'migrations',
+        ];
+
+        // Check exact match or prefix match for cache tables
+        if (in_array($table, $excludeTables) || str_starts_with($table ?? '', 'cache')) {
             return;
         }
 
